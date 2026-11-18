@@ -1,0 +1,140 @@
+class house1 extends Phaser.Scene {
+  constructor() {
+    super("house1");
+  }
+
+  init(data) {
+    // Position to return to in the world scene (set by world.js)
+    this.returnData = data || {};
+    this.isLeaving = false;
+  }
+
+  preload() {
+    this.load.tilemapTiledJSON("house1map", "assets/map-level1-house1-world.tmj");
+
+    if (!this.textures.exists("village32x32")) {
+      this.load.image("village32x32", "assets/village32x32.png");
+    }
+    if (!this.textures.exists("Buildings32x32")) {
+      this.load.image("Buildings32x32", "assets/Buildings32x32.png");
+    }
+    if (!this.textures.exists("City-01")) {
+      this.load.image("City-01", "assets/City-01.png");
+    }
+    if (!this.textures.exists("defimon3")) {
+      this.load.image("defimon3", "assets/defimon3.png");
+    }
+
+    if (!this.textures.exists("char")) {
+      this.load.spritesheet("char", "assets/char.png", {
+        frameWidth: 48,
+        frameHeight: 64,
+      });
+    }
+  }
+
+  create() {
+    console.log("*** house1 scene");
+
+    let map = this.make.tilemap({ key: "house1map" });
+
+    let villageTiles = map.addTilesetImage("village32x32", "village32x32");
+    let buildingsTiles = map.addTilesetImage("Buildings32x32", "Buildings32x32");
+    let cityTiles = map.addTilesetImage("City-01", "City-01");
+    let defimonTiles = map.addTilesetImage("defimon3", "defimon3");
+
+    let tilesArray = [villageTiles, buildingsTiles, cityTiles, defimonTiles];
+
+    // Create layers in the same order as the Tiled map
+    this.groundLayer = map.createLayer("groundLayer", tilesArray, 0, 0);
+    this.thingsLayer = map.createLayer("thingsLayer", tilesArray, 0, 0);
+    this.morethingsLayer = map.createLayer("morethingsLayer", tilesArray, 0, 0);
+    this.computersLayer = map.createLayer("computersLayer", tilesArray, 0, 0);
+    // There are two layers named "morethingsLayer", so use the index for the second one
+    this.morethingsLayer2 = map.createLayer(4, tilesArray, 0, 0);
+    this.goobLayer = map.createLayer("goobLayer", tilesArray, 0, 0);
+
+    createPlayerAnimations(this);
+
+    this.physics.world.bounds.width = this.groundLayer.width;
+    this.physics.world.bounds.height = this.groundLayer.height;
+
+    // Spawn at the "enter2" object from the Tiled object layer
+    let enter2Point = findMapObject(map, "enter2");
+
+    // Use the object's centre so this works whether it is a point or a rectangle
+    let spawnX = enter2Point ? enter2Point.x + (enter2Point.width || 0) / 2 : 641;
+    let spawnY = enter2Point ? enter2Point.y + (enter2Point.height || 0) / 2 : 1103;
+
+    this.player = this.physics.add.sprite(spawnX, spawnY, "char");
+
+    // Keep the collision body at the character's feet
+    this.player.body.setSize(24, 18);
+    this.player.body.setOffset(12, 46);
+
+    this.player.setCollideWorldBounds(true);
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.cameras.main.startFollow(this.player);
+
+    // Collide with the furniture / wall layers
+    this.thingsLayer.setCollisionByExclusion(-1, true);
+    this.morethingsLayer.setCollisionByExclusion(-1, true);
+    this.computersLayer.setCollisionByExclusion(-1, true);
+    this.morethingsLayer2.setCollisionByExclusion(-1, true);
+
+    this.physics.add.collider(this.player, this.thingsLayer);
+    this.physics.add.collider(this.player, this.morethingsLayer);
+    this.physics.add.collider(this.player, this.computersLayer);
+    this.physics.add.collider(this.player, this.morethingsLayer2);
+
+    // Create the exit area from the "exit2" rectangle in Tiled
+    let exit2 = findMapObject(map, "exit2");
+
+    if (exit2) {
+      this.exitZone = this.add.zone(
+        exit2.x + exit2.width / 2,
+        exit2.y + exit2.height / 2,
+        exit2.width,
+        exit2.height
+      );
+
+      this.physics.add.existing(this.exitZone, true);
+      this.physics.add.overlap(this.player, this.exitZone, this.exitHouse1, null, this);
+    }
+  }
+
+  update() {
+    if (this.cursors.left.isDown) {
+      this.player.body.setVelocityX(-200);
+      this.player.anims.play("left", true);
+    } else if (this.cursors.right.isDown) {
+      this.player.body.setVelocityX(200);
+      this.player.anims.play("right", true);
+    } else if (this.cursors.up.isDown) {
+      this.player.body.setVelocityY(-200);
+      this.player.anims.play("up", true);
+    } else if (this.cursors.down.isDown) {
+      this.player.body.setVelocityY(200);
+      this.player.anims.play("down", true);
+    } else {
+      this.player.anims.stop();
+      this.player.body.setVelocity(0, 0);
+    }
+  }
+
+  // Triggered when the player walks into the "exit1" area
+  exitHouse1() {
+    if (this.isLeaving) {
+      return;
+    }
+
+    this.isLeaving = true;
+    console.log("Leaving house 1");
+
+    this.scene.start("world", {
+      returnX: this.returnData.returnX,
+      returnY: this.returnData.returnY,
+    });
+  }
+}
