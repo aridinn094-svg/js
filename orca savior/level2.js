@@ -118,19 +118,22 @@ class level2 extends Phaser.Scene {
       npc.setOrigin(0.5, 0.5);
       npc.setDisplaySize(48, 64);
 
-      // Give NPC a small idle animation using char frames (row 0 = down)
-      this.anims.create({
-        key: "npcIdle" + index,
-        frames: [
-          { key: "char", frame: 0 },
-          { key: "char", frame: 1 },
-          { key: "char", frame: 2 },
-          { key: "char", frame: 3 },
-        ],
-        frameRate: 5,
-        repeat: -1,
-      });
-      npc.anims.play("npcIdle" + index);
+      // Only create the idle animation if it doesn't already exist
+      let animKey = "npcIdle" + index;
+      if (!this.anims.exists(animKey)) {
+        this.anims.create({
+          key: animKey,
+          frames: [
+            { key: "char", frame: 0 },
+            { key: "char", frame: 1 },
+            { key: "char", frame: 2 },
+            { key: "char", frame: 3 },
+          ],
+          frameRate: 5,
+          repeat: -1,
+        });
+      }
+      npc.anims.play(animKey);
 
       this.npcs.push(npc);
     });
