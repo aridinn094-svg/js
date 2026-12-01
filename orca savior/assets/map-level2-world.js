@@ -13,7 +13,8 @@
     {
      "export":
         {
-         "format":"json"
+         "format":"json",
+         "target":"map-level2-world.tmj"
         }
     },
  "height":40,
@@ -182,17 +183,16 @@
                  "y":309.333333333333
                 }, 
                 {
-                 "height":0,
-                 "id":23,
-                 "name":"key3",
+                 "height":57.5,
+                 "id":24,
+                 "name":"buket",
                  "opacity":1,
-                 "point":true,
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":0,
-                 "x":1546.66666666667,
-                 "y":1196
+                 "width":59.5,
+                 "x":1497.5,
+                 "y":1171.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -201,7 +201,7 @@
          "y":0
         }],
  "nextlayerid":14,
- "nextobjectid":24,
+ "nextobjectid":25,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

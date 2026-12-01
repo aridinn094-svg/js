@@ -27,6 +27,14 @@ class level2 extends Phaser.Scene {
       });
     }
 
+    // Load char spritesheet for NPCs
+    if (!this.textures.exists("char")) {
+      this.load.spritesheet("char", "assets/char.png", {
+        frameWidth: 48,
+        frameHeight: 64,
+      });
+    }
+
     if (!this.textures.exists("waterbuket")) {
       this.load.image("waterbuket", "assets/waterbuket.png");
     }
@@ -96,6 +104,40 @@ class level2 extends Phaser.Scene {
       this.sys.game.inventory = {};
     }
 
+    // Create NPCs using the char spritesheet
+    this.npcs = [];
+    let npcPositions = [
+      { x: 400, y: 150 },   // near house1
+      { x: 1700, y: 350 },  // near house2
+      { x: 1100, y: 650 },  // near werehouse
+      { x: 1500, y: 1200 }, // near buket/key3 area
+    ];
+
+    npcPositions.forEach((pos, index) => {
+      let npc = this.add.sprite(pos.x, pos.y, "char");
+      npc.setOrigin(0.5, 0.5);
+      npc.setDisplaySize(48, 64);
+
+      // Give NPC a small idle animation using char frames (row 0 = down)
+      this.anims.create({
+        key: "npcIdle" + index,
+        frames: [
+          { key: "char", frame: 0 },
+          { key: "char", frame: 1 },
+          { key: "char", frame: 2 },
+          { key: "char", frame: 3 },
+        ],
+        frameRate: 5,
+        repeat: -1,
+      });
+      npc.anims.play("npcIdle" + index);
+
+      this.npcs.push(npc);
+    });
+
+    // Shake cooldown timer
+    this.shakeCooldown = 0;
+
     // Create the waterbuket sprite at the "key3" point in the Tiled object layer
     let key3Point = map.findObject("Object Layer 1", function (obj) {
       return obj.name === "key3";
@@ -118,6 +160,11 @@ class level2 extends Phaser.Scene {
         this
       );
     }
+
+    // Create a trigger area for the "exit4" object - leads to city-map-level3-world
+    let exit4 = map.findObject("Object Layer 1", function (obj) {
+      return obj.name === "exit4";
+    });
 
     if (exit4) {
       this.exit4Zone = this.add.zone(
@@ -168,6 +215,33 @@ class level2 extends Phaser.Scene {
     } else {
       this.player.anims.stop();
       this.player.body.setVelocity(0, 0);
+    }
+
+    // Check proximity to NPCs for screen shake
+    if (this.shakeCooldown > 0) {
+      this.shakeCooldown--;
+    }
+
+    let shakeDistance = 100;
+    let nearNPC = false;
+
+    if (this.npcs) {
+      this.npcs.forEach((npc) => {
+        let distance = Phaser.Math.Distance.Between(
+          this.player.x,
+          this.player.y,
+          npc.x,
+          npc.y
+        );
+        if (distance < shakeDistance) {
+          nearNPC = true;
+        }
+      });
+    }
+
+    if (nearNPC && this.shakeCooldown === 0) {
+      this.cameras.main.shake(150, 0.005);
+      this.shakeCooldown = 60; // cooldown frames (~1 second at 60fps)
     }
   }
 }

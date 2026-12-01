@@ -130,30 +130,16 @@
                  "y":939.831059129305
                 }, 
                 {
-                 "height":0,
-                 "id":10,
-                 "name":"key1 ",
+                 "height":82.6666666666666,
+                 "id":12,
+                 "name":"fish",
                  "opacity":1,
-                 "point":true,
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":0,
-                 "x":345.410872861165,
-                 "y":281.272687892571
-                }, 
-                {
-                 "height":0,
-                 "id":11,
-                 "name":"key2",
-                 "opacity":1,
-                 "point":true,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":0,
-                 "x":241.333333333333,
-                 "y":686.666666666667
+                 "width":94.6666666666667,
+                 "x":298.666666666667,
+                 "y":216
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -162,7 +148,7 @@
          "y":0
         }],
  "nextlayerid":16,
- "nextobjectid":12,
+ "nextobjectid":13,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
