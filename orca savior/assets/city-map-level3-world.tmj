@@ -89,6 +89,30 @@
                  "width":0,
                  "x":52,
                  "y":334
+                }, 
+                {
+                 "height":125.333,
+                 "id":3,
+                 "name":"exit7",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":206.667,
+                 "x":2008,
+                 "y":1128
+                }, 
+                {
+                 "height":110.667,
+                 "id":4,
+                 "name":"truck",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":190.667,
+                 "x":1621.33,
+                 "y":808
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -97,7 +121,7 @@
          "y":0
         }],
  "nextlayerid":19,
- "nextobjectid":3,
+ "nextobjectid":5,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

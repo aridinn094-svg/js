@@ -25,8 +25,8 @@ class house1 extends Phaser.Scene {
       this.load.image("defimon3", "assets/defimon3.png");
     }
 
-    if (!this.textures.exists("char")) {
-      this.load.spritesheet("char", "assets/char.png", {
+    if (!this.textures.exists("bella")) {
+      this.load.spritesheet("bella", "assets/bella.png", {
         frameWidth: 48,
         frameHeight: 64,
       });
@@ -56,6 +56,13 @@ class house1 extends Phaser.Scene {
 
     createPlayerAnimations(this);
 
+    // Ensure background music is playing (persists across scenes)
+    if (this.sys.game.bgMusic) {
+      if (!this.sys.game.bgMusic.isPlaying) {
+        this.sys.game.bgMusic.play();
+      }
+    }
+
     this.physics.world.bounds.width = this.groundLayer.width;
     this.physics.world.bounds.height = this.groundLayer.height;
 
@@ -66,11 +73,11 @@ class house1 extends Phaser.Scene {
     let spawnX = enter2Point ? enter2Point.x + (enter2Point.width || 0) / 2 : 641;
     let spawnY = enter2Point ? enter2Point.y + (enter2Point.height || 0) / 2 : 1103;
 
-    this.player = this.physics.add.sprite(spawnX, spawnY, "char");
+    this.player = this.physics.add.sprite(spawnX, spawnY, "bella");
 
     // Keep the collision body at the character's feet
-    this.player.body.setSize(24, 18);
-    this.player.body.setOffset(12, 46);
+    this.player.body.setSize(30, 36);
+    this.player.body.setOffset(9, 14);
 
     this.player.setCollideWorldBounds(true);
 

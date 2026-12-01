@@ -24,11 +24,15 @@ class world extends Phaser.Scene {
       this.load.image("City-01","assets/City-01.png");
     }
 
-    if (!this.textures.exists("char")) {
-      this.load.spritesheet("char", "assets/char.png", {
+    if (!this.textures.exists("bella")) {
+      this.load.spritesheet("bella", "assets/bella.png", {
         frameWidth: 48,
         frameHeight: 64,
       });
+    }
+
+    if (!this.textures.exists("orcaFriend")) {
+      this.load.image("orcaFriend", "assets/orcaFriend.png");
     }
 
   }
@@ -61,6 +65,13 @@ class world extends Phaser.Scene {
     // Create the shared player walking animations
     createPlayerAnimations(this);
 
+    // Ensure background music is playing (persists across scenes)
+    if (this.sys.game.bgMusic) {
+      if (!this.sys.game.bgMusic.isPlaying) {
+        this.sys.game.bgMusic.play();
+      }
+    }
+
     this.physics.world.bounds.width = this.groundLayer.width;
     this.physics.world.bounds.height = this.groundLayer.height;
 
@@ -73,11 +84,11 @@ class world extends Phaser.Scene {
     let spawnX = this.returnData.returnX !== undefined ? this.returnData.returnX : startPoint.x;
     let spawnY = this.returnData.returnY !== undefined ? this.returnData.returnY : startPoint.y;
 
-    this.player = this.physics.add.sprite(spawnX, spawnY, 'char');
+    this.player = this.physics.add.sprite(spawnX, spawnY, 'bella');
 
     // Keep the collision body at the character's feet
-    this.player.body.setSize(24, 18);
-    this.player.body.setOffset(12, 46);
+    this.player.body.setSize(30, 36);
+    this.player.body.setOffset(9, 14);
 
     this.player.setCollideWorldBounds(true); // don't go out of the this.map
 
@@ -222,6 +233,26 @@ class world extends Phaser.Scene {
 
       this.physics.add.existing(this.exit1Zone, true);
       this.physics.add.overlap(this.player, this.exit1Zone, this.enterLevel2, null, this);
+    }
+
+    // Create the orcaFriend sprite at the "orca" object position
+    let orcaPoint = map.findObject("objectLayer", function (obj) {
+      return obj.name === "orca";
+    });
+
+    if (orcaPoint) {
+      this.orcaFriend = this.add.sprite(
+        orcaPoint.x + orcaPoint.width / 2,
+        orcaPoint.y + orcaPoint.height / 2,
+        "orcaFriend"
+      );
+
+      // Scale down to fit inside the orca box area
+      this.orcaFriend.setDisplaySize(orcaPoint.width, orcaPoint.height);
+
+      // Add a physics body so the player can collide with it
+      this.physics.add.existing(this.orcaFriend, true);
+      this.physics.add.collider(this.player, this.orcaFriend);
     }
 
   } /////////////////// end of create //////////////////////////////

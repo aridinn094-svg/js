@@ -219,6 +219,18 @@
                  "width":62.6666666666667,
                  "x":1166.66666666667,
                  "y":92
+                }, 
+                {
+                 "height":115,
+                 "id":22,
+                 "name":"orca",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":178,
+                 "x":717,
+                 "y":1004.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -227,7 +239,7 @@
          "y":0
         }],
  "nextlayerid":10,
- "nextobjectid":22,
+ "nextobjectid":23,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
