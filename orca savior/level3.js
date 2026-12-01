@@ -26,6 +26,13 @@ class level3 extends Phaser.Scene {
         frameHeight: 64,
       });
     }
+
+    if (!this.textures.exists("truck")) {
+      this.load.image("truck", "assets/truck.png");
+    }
+    if (!this.textures.exists("truck-player")) {
+      this.load.image("truck-player", "assets/truck-player.png");
+    }
   }
 
   create() {
@@ -74,6 +81,33 @@ class level3 extends Phaser.Scene {
 
     this.player.setCollideWorldBounds(true);
 
+    // Create the truck sprite at the "truck" object position
+    let truckObject = map.findObject("Object Layer 1", function (obj) {
+      return obj.name === "truck";
+    });
+
+    if (truckObject) {
+      this.truckSprite = this.add.sprite(
+        truckObject.x + truckObject.width / 2,
+        truckObject.y + truckObject.height / 2,
+        "truck"
+      );
+      this.truckSprite.setOrigin(0.5, 0.5);
+      this.truckSprite.setDisplaySize(truckObject.width, truckObject.height);
+
+      // Create a trigger zone matching the truck box
+      this.truckZone = this.add.zone(
+        truckObject.x + truckObject.width / 2,
+        truckObject.y + truckObject.height / 2,
+        truckObject.width,
+        truckObject.height
+      );
+      this.physics.add.existing(this.truckZone, true);
+
+      // When player touches the truck zone: truck disappears, player becomes truck-player
+      this.physics.add.overlap(this.player, this.truckZone, this.enterTruck, null, this);
+    }
+
     this.cursors = this.input.keyboard.createCursorKeys();
     this.cameras.main.startFollow(this.player);
 
@@ -90,6 +124,22 @@ class level3 extends Phaser.Scene {
   }
 
   update() {
+    // If player is truck-player, skip animation playback (it's a static image)
+    if (this.player.texture.key === "truck-player") {
+      if (this.cursors.left.isDown) {
+        this.player.body.setVelocityX(-200);
+      } else if (this.cursors.right.isDown) {
+        this.player.body.setVelocityX(200);
+      } else if (this.cursors.up.isDown) {
+        this.player.body.setVelocityY(-200);
+      } else if (this.cursors.down.isDown) {
+        this.player.body.setVelocityY(200);
+      } else {
+        this.player.body.setVelocity(0, 0);
+      }
+      return;
+    }
+
     if (this.cursors.left.isDown) {
       this.player.body.setVelocityX(-200);
       this.player.anims.play("left", true);
@@ -106,5 +156,31 @@ class level3 extends Phaser.Scene {
       this.player.anims.stop();
       this.player.body.setVelocity(0, 0);
     }
+  }
+
+  // Triggered when the player touches the truck zone
+  enterTruck() {
+    console.log("Player entered the truck");
+
+    // Make the truck sprite disappear
+    if (this.truckSprite) {
+      this.truckSprite.setVisible(false);
+      this.truckSprite.disableBody(true, true);
+    }
+
+    // Remove the trigger zone
+    if (this.truckZone) {
+      this.truckZone.disableBody(true, true);
+    }
+
+    // Change the player sprite to truck-player
+    this.player.setTexture("truck-player");
+
+    // Scale down the truck-player image to fit the character size
+    this.player.setDisplaySize(48, 64);
+
+    // Adjust the hitbox for the new sprite
+    this.player.body.setSize(30, 36);
+    this.player.body.setOffset(9, 14);
   }
 }

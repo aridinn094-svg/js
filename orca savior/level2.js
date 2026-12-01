@@ -26,6 +26,10 @@ class level2 extends Phaser.Scene {
         frameHeight: 64,
       });
     }
+
+    if (!this.textures.exists("waterbuket")) {
+      this.load.image("waterbuket", "assets/waterbuket.png");
+    }
   }
 
   create() {
@@ -87,10 +91,33 @@ class level2 extends Phaser.Scene {
     this.physics.add.collider(this.player, this.thingsLayer);
     this.physics.add.collider(this.player, this.miscsLayer);
 
-    // Create a trigger area for the "exit4" object - leads to city-map-level3-world
-    let exit4 = map.findObject("Object Layer 1", function (obj) {
-      return obj.name === "exit4";
+    // Initialize inventory on the game instance (persists across scenes)
+    if (!this.sys.game.inventory) {
+      this.sys.game.inventory = {};
+    }
+
+    // Create the waterbuket sprite at the "key3" point in the Tiled object layer
+    let key3Point = map.findObject("Object Layer 1", function (obj) {
+      return obj.name === "key3";
     });
+
+    if (key3Point && !this.sys.game.inventory.waterbuket) {
+      this.waterbuketSprite = this.add.sprite(key3Point.x, key3Point.y, "waterbuket");
+      this.waterbuketSprite.setOrigin(0.5, 0.5);
+      this.waterbuketSprite.setDisplaySize(48, 48);
+
+      // Add physics body so player can touch it
+      this.physics.add.existing(this.waterbuketSprite, true);
+
+      // When player touches the waterbuket: add to inventory and remove sprite
+      this.physics.add.overlap(
+        this.player,
+        this.waterbuketSprite,
+        this.collectWaterbuket,
+        null,
+        this
+      );
+    }
 
     if (exit4) {
       this.exit4Zone = this.add.zone(
@@ -110,6 +137,19 @@ class level2 extends Phaser.Scene {
     console.log("Entering level 3");
 
     this.scene.start("level3");
+  }
+
+  // Triggered when the player touches the waterbuket
+  collectWaterbuket() {
+    console.log("Collected waterbuket");
+
+    // Add to inventory (persists across scenes)
+    this.sys.game.inventory.waterbuket = true;
+
+    // Remove the waterbuket sprite from the map
+    if (this.waterbuketSprite) {
+      this.waterbuketSprite.disableBody(true, true);
+    }
   }
 
   update() {
