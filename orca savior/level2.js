@@ -135,6 +135,20 @@ class level2 extends Phaser.Scene {
       }
       npc.anims.play(animKey);
 
+      // Physics body for movement and collision
+      this.physics.add.existing(npc, true);
+      npc.body.setSize(30, 36);
+      npc.body.setOffset(9, 14);
+
+      // Wander data
+      npc.homeX = pos.x;
+      npc.homeY = pos.y;
+      npc.wanderTimer = 0;
+      npc.wanderTargetX = pos.x;
+      npc.wanderTargetY = pos.y;
+      npc.wanderSpeed = 50;
+      npc.wanderRange = 80;
+
       this.npcs.push(npc);
     });
 
@@ -228,15 +242,46 @@ class level2 extends Phaser.Scene {
     let shakeDistance = 100;
     let nearNPC = false;
 
+    // NPC wandering behavior
     if (this.npcs) {
       this.npcs.forEach((npc) => {
-        let distance = Phaser.Math.Distance.Between(
+        // Countdown to pick a new wander target
+        npc.wanderTimer--;
+
+        if (npc.wanderTimer <= 0) {
+          // Pick a new random target near home position
+          let angle = Phaser.Math.Between(0, 360);
+          let distance = Phaser.Math.Between(0, npc.wanderRange);
+          npc.wanderTargetX = npc.homeX + Math.cos(Phaser.Math.DegToRad(angle)) * distance;
+          npc.wanderTargetY = npc.homeY + Math.sin(Phaser.Math.DegToRad(angle)) * distance;
+          npc.wanderTimer = Phaser.Math.Between(120, 300); // 2-5 seconds at 60fps
+        }
+
+        // Move toward wander target
+        let dx = npc.wanderTargetX - npc.x;
+        let dy = npc.wanderTargetY - npc.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > 5) {
+          let moveX = (dx / dist) * npc.wanderSpeed;
+          let moveY = (dy / dist) * npc.wanderSpeed;
+          npc.x += moveX;
+          npc.y += moveY;
+
+          // Face movement direction
+          if (Math.abs(moveX) > Math.abs(moveY)) {
+            npc.setFlipX(moveX < 0);
+          }
+        }
+
+        // Check distance to player for shake
+        let distanceToPlayer = Phaser.Math.Distance.Between(
           this.player.x,
           this.player.y,
           npc.x,
           npc.y
         );
-        if (distance < shakeDistance) {
+        if (distanceToPlayer < shakeDistance) {
           nearNPC = true;
         }
       });
