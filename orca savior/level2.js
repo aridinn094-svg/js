@@ -104,17 +104,22 @@ class level2 extends Phaser.Scene {
       this.sys.game.inventory = {};
     }
 
-    // Create NPCs using the char spritesheet
+    // Create NPCs using the char spritesheet at spawn points from Tiled map
     this.npcs = [];
-    let npcPositions = [
-      { x: 400, y: 150 },   // near house1
-      { x: 1700, y: 350 },  // near house2
-      { x: 1100, y: 650 },  // near werehouse
-      { x: 1500, y: 1200 }, // near buket/key3 area
-    ];
+    let npcSpawnNames = ["char4", "char5", "char6"];
 
-    npcPositions.forEach((pos, index) => {
-      let npc = this.add.sprite(pos.x, pos.y, "char");
+    npcSpawnNames.forEach((spawnName, index) => {
+      let spawnPoint = map.findObject("Object Layer 1", function (obj) {
+        return obj.name === spawnName;
+      });
+
+      // Skip if spawn point doesn't exist in the map
+      if (!spawnPoint) {
+        console.log("NPC spawn point '" + spawnName + "' not found in map");
+        return;
+      }
+
+      let npc = this.add.sprite(spawnPoint.x, spawnPoint.y, "char");
       npc.setOrigin(0.5, 0.5);
       npc.setDisplaySize(48, 64);
 
@@ -141,11 +146,11 @@ class level2 extends Phaser.Scene {
       npc.body.setOffset(9, 14);
 
       // Wander data
-      npc.homeX = pos.x;
-      npc.homeY = pos.y;
+      npc.homeX = spawnPoint.x;
+      npc.homeY = spawnPoint.y;
       npc.wanderTimer = 0;
-      npc.wanderTargetX = pos.x;
-      npc.wanderTargetY = pos.y;
+      npc.wanderTargetX = spawnPoint.x;
+      npc.wanderTargetY = spawnPoint.y;
       npc.wanderSpeed = 50;
       npc.wanderRange = 80;
 

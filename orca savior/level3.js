@@ -27,11 +27,16 @@ class level3 extends Phaser.Scene {
       });
     }
 
+    // Load char spritesheet for NPCs
+    if (!this.textures.exists("char")) {
+      this.load.spritesheet("char", "assets/char.png", {
+        frameWidth: 48,
+        frameHeight: 64,
+      });
+    }
+
     if (!this.textures.exists("truck")) {
       this.load.image("truck", "assets/truck.png");
-    }
-    if (!this.textures.exists("truck-player")) {
-      this.load.image("truck-player", "assets/truck-player.png");
     }
   }
 
@@ -104,9 +109,65 @@ class level3 extends Phaser.Scene {
       );
       this.physics.add.existing(this.truckZone, true);
 
-      // When player touches the truck zone: truck disappears, player becomes truck-player
-      this.physics.add.overlap(this.player, this.truckZone, this.enterTruck, null, this);
+      // When player touches the truck zone: transition to outro screen
+      this.physics.add.overlap(this.player, this.truckZone, this.enterOutro, null, this);
     }
+
+    // Create NPCs using the char spritesheet at spawn points from Tiled map
+    this.npcs = [];
+    let npcSpawnNames = ["char1", "char2", "char3"];
+
+    npcSpawnNames.forEach((spawnName, index) => {
+      let spawnPoint = map.findObject("Object Layer 1", function (obj) {
+        return obj.name === spawnName;
+      });
+
+      // Skip if spawn point doesn't exist in the map
+      if (!spawnPoint) {
+        console.log("NPC spawn point '" + spawnName + "' not found in map");
+        return;
+      }
+
+      let npc = this.add.sprite(spawnPoint.x, spawnPoint.y, "char");
+      npc.setOrigin(0.5, 0.5);
+      npc.setDisplaySize(48, 64);
+
+      // Only create the idle animation if it doesn't already exist
+      let animKey = "npcIdle" + index;
+      if (!this.anims.exists(animKey)) {
+        this.anims.create({
+          key: animKey,
+          frames: [
+            { key: "char", frame: 0 },
+            { key: "char", frame: 1 },
+            { key: "char", frame: 2 },
+            { key: "char", frame: 3 },
+          ],
+          frameRate: 5,
+          repeat: -1,
+        });
+      }
+      npc.anims.play(animKey);
+
+      // Physics body for movement and collision
+      this.physics.add.existing(npc, true);
+      npc.body.setSize(30, 36);
+      npc.body.setOffset(9, 14);
+
+      // Wander data
+      npc.homeX = spawnPoint.x;
+      npc.homeY = spawnPoint.y;
+      npc.wanderTimer = 0;
+      npc.wanderTargetX = spawnPoint.x;
+      npc.wanderTargetY = spawnPoint.y;
+      npc.wanderSpeed = 50;
+      npc.wanderRange = 80;
+
+      this.npcs.push(npc);
+    });
+
+    // Shake cooldown timer
+    this.shakeCooldown = 0;
 
     this.cursors = this.input.keyboard.createCursorKeys();
     this.cameras.main.startFollow(this.player);
@@ -156,31 +217,70 @@ class level3 extends Phaser.Scene {
       this.player.anims.stop();
       this.player.body.setVelocity(0, 0);
     }
+
+    // Check proximity to NPCs for screen shake
+    if (this.shakeCooldown > 0) {
+      this.shakeCooldown--;
+    }
+
+    let shakeDistance = 100;
+    let nearNPC = false;
+
+    // NPC wandering behavior
+    if (this.npcs) {
+      this.npcs.forEach((npc) => {
+        // Countdown to pick a new wander target
+        npc.wanderTimer--;
+
+        if (npc.wanderTimer <= 0) {
+          // Pick a new random target near home position
+          let angle = Phaser.Math.Between(0, 360);
+          let distance = Phaser.Math.Between(0, npc.wanderRange);
+          npc.wanderTargetX = npc.homeX + Math.cos(Phaser.Math.DegToRad(angle)) * distance;
+          npc.wanderTargetY = npc.homeY + Math.sin(Phaser.Math.DegToRad(angle)) * distance;
+          npc.wanderTimer = Phaser.Math.Between(120, 300); // 2-5 seconds at 60fps
+        }
+
+        // Move toward wander target
+        let dx = npc.wanderTargetX - npc.x;
+        let dy = npc.wanderTargetY - npc.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > 5) {
+          let moveX = (dx / dist) * npc.wanderSpeed;
+          let moveY = (dy / dist) * npc.wanderSpeed;
+          npc.x += moveX;
+          npc.y += moveY;
+
+          // Face movement direction
+          if (Math.abs(moveX) > Math.abs(moveY)) {
+            npc.setFlipX(moveX < 0);
+          }
+        }
+
+        // Check distance to player for shake
+        let distanceToPlayer = Phaser.Math.Distance.Between(
+          this.player.x,
+          this.player.y,
+          npc.x,
+          npc.y
+        );
+        if (distanceToPlayer < shakeDistance) {
+          nearNPC = true;
+        }
+      });
+    }
+
+    if (nearNPC && this.shakeCooldown === 0) {
+      this.cameras.main.shake(150, 0.005);
+      this.shakeCooldown = 60; // cooldown frames (~1 second at 60fps)
+    }
   }
 
   // Triggered when the player touches the truck zone
-  enterTruck() {
-    console.log("Player entered the truck");
+  enterOutro() {
+    console.log("Touching truck - going to outro screen");
 
-    // Make the truck sprite disappear
-    if (this.truckSprite) {
-      this.truckSprite.setVisible(false);
-      this.truckSprite.disableBody(true, true);
-    }
-
-    // Remove the trigger zone
-    if (this.truckZone) {
-      this.truckZone.disableBody(true, true);
-    }
-
-    // Change the player sprite to truck-player
-    this.player.setTexture("truck-player");
-
-    // Scale down the truck-player image to fit the character size
-    this.player.setDisplaySize(48, 64);
-
-    // Adjust the hitbox for the new sprite
-    this.player.body.setSize(30, 36);
-    this.player.body.setOffset(9, 14);
+    this.scene.start("outro");
   }
 }

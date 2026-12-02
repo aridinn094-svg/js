@@ -16,7 +16,7 @@
     // },
     backgroundColor: '#000000',
     pixelArt: true,
-    scene: [preload, world, house1, house2, level2, level3, room1]
+    scene: [preload, world, house1, house2, level2, level3, outro, room1]
 };
 
 var game = new Phaser.Game(config);
