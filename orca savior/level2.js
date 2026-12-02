@@ -183,6 +183,29 @@ class level2 extends Phaser.Scene {
       );
     }
 
+    // Create the waterbuket sprite at the "buket" point in the Tiled object layer
+    let buketPoint = map.findObject("Object Layer 1", function (obj) {
+      return obj.name === "buket";
+    });
+
+    if (buketPoint && !this.sys.game.inventory.waterbuket) {
+      this.waterbuketSpriteBuket = this.add.sprite(buketPoint.x, buketPoint.y, "waterbuket");
+      this.waterbuketSpriteBuket.setOrigin(0.5, 0.5);
+      this.waterbuketSpriteBuket.setDisplaySize(48, 48);
+
+      // Add physics body so player can touch it
+      this.physics.add.existing(this.waterbuketSpriteBuket, true);
+
+      // When player touches the waterbuket: add to inventory and remove sprite
+      this.physics.add.overlap(
+        this.player,
+        this.waterbuketSpriteBuket,
+        this.collectWaterbuket,
+        null,
+        this
+      );
+    }
+
     // Create a trigger area for the "exit4" object - leads to city-map-level3-world
     let exit4 = map.findObject("Object Layer 1", function (obj) {
       return obj.name === "exit4";
@@ -212,12 +235,21 @@ class level2 extends Phaser.Scene {
   collectWaterbuket() {
     console.log("Collected waterbuket");
 
+    // Play pickup sound effect
+    if (this.sys.game.pickUpSound) {
+      this.sys.game.pickUpSound.play();
+    }
+
     // Add to inventory (persists across scenes)
     this.sys.game.inventory.waterbuket = true;
 
     // Remove the waterbuket sprite from the map
     if (this.waterbuketSprite) {
       this.waterbuketSprite.disableBody(true, true);
+    }
+
+    if (this.waterbuketSpriteBuket) {
+      this.waterbuketSpriteBuket.disableBody(true, true);
     }
   }
 

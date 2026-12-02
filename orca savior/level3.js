@@ -281,6 +281,11 @@ class level3 extends Phaser.Scene {
   enterOutro() {
     console.log("Touching truck - going to outro screen");
 
+    // Play pickup sound effect
+    if (this.sys.game.pickUpSound) {
+      this.sys.game.pickUpSound.play();
+    }
+
     this.scene.start("outro");
   }
 }

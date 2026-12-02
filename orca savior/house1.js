@@ -31,6 +31,10 @@ class house1 extends Phaser.Scene {
         frameHeight: 64,
       });
     }
+
+    if (!this.textures.exists("fishbag")) {
+      this.load.image("fishbag", "assets/fishbag.png");
+    }
   }
 
   create() {
@@ -55,6 +59,11 @@ class house1 extends Phaser.Scene {
     this.goobLayer = map.createLayer("goobLayer", tilesArray, 0, 0);
 
     createPlayerAnimations(this);
+
+    // Initialize inventory on the game instance (persists across scenes)
+    if (!this.sys.game.inventory) {
+      this.sys.game.inventory = {};
+    }
 
     // Ensure background music is playing (persists across scenes)
     if (this.sys.game.bgMusic) {
@@ -109,6 +118,31 @@ class house1 extends Phaser.Scene {
       this.physics.add.existing(this.exitZone, true);
       this.physics.add.overlap(this.player, this.exitZone, this.exitHouse1, null, this);
     }
+
+    // Create the fishbag sprite at the "fish" point in the Tiled object layer
+    let fishPoint = findMapObject(map, "fish");
+
+    if (fishPoint && !this.sys.game.inventory.fishbag) {
+      this.fishbagSprite = this.add.sprite(
+        fishPoint.x + (fishPoint.width || 0) / 2,
+        fishPoint.y + (fishPoint.height || 0) / 2,
+        "fishbag"
+      );
+      this.fishbagSprite.setOrigin(0.5, 0.5);
+      this.fishbagSprite.setDisplaySize(48, 48);
+
+      // Add physics body so player can touch it
+      this.physics.add.existing(this.fishbagSprite, true);
+
+      // When player touches the fishbag: add to inventory and remove sprite
+      this.physics.add.overlap(
+        this.player,
+        this.fishbagSprite,
+        this.collectFishbag,
+        null,
+        this
+      );
+    }
   }
 
   update() {
@@ -143,5 +177,23 @@ class house1 extends Phaser.Scene {
       returnX: this.returnData.returnX,
       returnY: this.returnData.returnY,
     });
+  }
+
+  // Triggered when the player touches the fishbag
+  collectFishbag() {
+    console.log("Collected fishbag");
+
+    // Play pickup sound effect
+    if (this.sys.game.pickUpSound) {
+      this.sys.game.pickUpSound.play();
+    }
+
+    // Add to inventory (persists across scenes)
+    this.sys.game.inventory.fishbag = true;
+
+    // Remove the fishbag sprite from the map
+    if (this.fishbagSprite) {
+      this.fishbagSprite.disableBody(true, true);
+    }
   }
 }

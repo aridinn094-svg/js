@@ -14,6 +14,9 @@ class preload extends Phaser.Scene {
 
     // Load background music
     this.load.audio("bgMusic", "assets/bgMusic.mp3");
+
+    // Load pickup sound effect
+    this.load.audio("pickUp", "assets/pickUp.wav");
   }
 
   create() {
@@ -48,6 +51,13 @@ class preload extends Phaser.Scene {
           this.sys.game.bgMusic.play();
         } else if (!this.sys.game.bgMusic.isPlaying) {
           this.sys.game.bgMusic.play();
+        }
+
+        // Initialize pickup sound globally
+        if (!this.sys.game.pickUpSound) {
+          this.sys.game.pickUpSound = this.sound.add("pickUp", {
+            volume: 0.7,
+          });
         }
 
         if (this.currentIntroIndex < this.introScreens.length - 1) {
