@@ -75,12 +75,20 @@ class house1 extends Phaser.Scene {
     this.physics.world.bounds.width = this.groundLayer.width;
     this.physics.world.bounds.height = this.groundLayer.height;
 
-    // Spawn at the "enter2" object from the Tiled object layer
+    // Spawn at the "enter2" object from the Tiled object layer,
+    // or at the saved return position when coming back from screen-item
     let enter2Point = findMapObject(map, "enter2");
 
-    // Use the object's centre so this works whether it is a point or a rectangle
-    let spawnX = enter2Point ? enter2Point.x + (enter2Point.width || 0) / 2 : 641;
-    let spawnY = enter2Point ? enter2Point.y + (enter2Point.height || 0) / 2 : 1103;
+    let spawnX, spawnY;
+    if (this.returnData.returnX !== undefined && this.returnData.returnY !== undefined) {
+      // Coming back from item screen - spawn at the saved position
+      spawnX = this.returnData.returnX;
+      spawnY = this.returnData.returnY;
+    } else {
+      // Normal spawn at enter2
+      spawnX = enter2Point ? enter2Point.x + (enter2Point.width || 0) / 2 : 641;
+      spawnY = enter2Point ? enter2Point.y + (enter2Point.height || 0) / 2 : 1103;
+    }
 
     this.player = this.physics.add.sprite(spawnX, spawnY, "bella");
 
@@ -188,12 +196,23 @@ class house1 extends Phaser.Scene {
       this.sys.game.pickUpSound.play();
     }
 
-    // Add to inventory (persists across scenes)
+    // Add to inventory (persists across scenes - prevents respawn on return)
     this.sys.game.inventory.fishbag = true;
 
     // Remove the fishbag sprite from the map
     if (this.fishbagSprite) {
       this.fishbagSprite.disableBody(true, true);
     }
+
+    // Get the fish position to return to after viewing the item screen
+    let fishPoint = findMapObject(map, "fish");
+    let returnX = fishPoint ? fishPoint.x + (fishPoint.width || 0) / 2 : this.player.x;
+    let returnY = fishPoint ? fishPoint.y + (fishPoint.height || 0) / 2 : this.player.y;
+
+    // Transition to the item screen with return position
+    this.scene.start("screen-item", {
+      returnX: returnX,
+      returnY: returnY,
+    });
   }
 }

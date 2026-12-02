@@ -240,10 +240,10 @@ class level2 extends Phaser.Scene {
       this.sys.game.pickUpSound.play();
     }
 
-    // Add to inventory (persists across scenes)
+    // Add to inventory (persists across scenes - prevents respawn on return)
     this.sys.game.inventory.waterbuket = true;
 
-    // Remove the waterbuket sprite from the map
+    // Remove both waterbuket sprites from the map
     if (this.waterbuketSprite) {
       this.waterbuketSprite.disableBody(true, true);
     }
@@ -251,6 +251,9 @@ class level2 extends Phaser.Scene {
     if (this.waterbuketSpriteBuket) {
       this.waterbuketSpriteBuket.disableBody(true, true);
     }
+
+    // Transition to the item screen
+    this.scene.start("screen-item2");
   }
 
   update() {
